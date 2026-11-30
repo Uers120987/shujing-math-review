@@ -223,6 +223,9 @@
       ...(remote.practiceHistory || []),
       ...(local.practiceHistory || [])
     ])].slice(-800);
+    out.courseLast = (local.courseLast?.at || 0) >= (remote.courseLast?.at || 0)
+      ? (local.courseLast || null)
+      : (remote.courseLast || null);
     out.course = { ...(remote.course || {}), ...(local.course || {}) };
 
     out.quiz = { ...(remote.quiz || {}) };

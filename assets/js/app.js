@@ -180,7 +180,8 @@
     lastChapter: null,
     lastKp: null,
     exams: [],
-    practiceHistory: []
+    practiceHistory: [],
+    courseLast: null
   };
 
   function loadState() {
@@ -200,7 +201,8 @@
         stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) },
         days: p.days || {},
         exams: Array.isArray(p.exams) ? p.exams : [],
-        practiceHistory: Array.isArray(p.practiceHistory) ? p.practiceHistory : []
+        practiceHistory: Array.isArray(p.practiceHistory) ? p.practiceHistory : [],
+        courseLast: p.courseLast && typeof p.courseLast === 'object' ? p.courseLast : null
       };
     } catch (e) {
       console.warn('读取本地进度失败', e);
@@ -214,6 +216,7 @@
   let quizSession = null;
   let examSession = null;
   let examTimer = null;
+  let coursePlayer = null;
   let formulaQuery = '';
   let formulaSubject = 'all';
   let formulaMasked = false;
@@ -1527,6 +1530,96 @@
     return `${source.url}?p=${page}${t ? `&t=${t}` : ''}`;
   }
 
+  function coursePageBounds(map) {
+    const nums = String(map?.range || '').match(/\d+/g) || [];
+    const start = Number(nums[0]) || Number(map?.start) || 1;
+    const end = Number(nums[1]) || start;
+    return { start, end };
+  }
+
+  function isCourseCurrent(chapterId) {
+    return coursePlayer?.chapterId === chapterId;
+  }
+
+  function courseEmbedUrl(map, page) {
+    const source = COURSE_SOURCES[map.course];
+    if (!source) return '';
+    return `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(source.bvid)}&page=${page}&high_quality=1&danmaku=0&autoplay=0`;
+  }
+
+  function renderCoursePlayer() {
+    const last = state.courseLast;
+    const lastMap = last && COURSE_MAP.find(m => m.chapter === last.chapterId);
+    const active = coursePlayer ? COURSE_MAP.find(m => m.chapter === coursePlayer.chapterId) : null;
+    if (!active) {
+      coursePlayer = null;
+      const resumeMap = lastMap || COURSE_MAP[0];
+      if (!resumeMap) return '';
+      const resumeSource = COURSE_SOURCES[resumeMap.course];
+      const resumeChapter = chapterById.get(resumeMap.chapter);
+      const resumePage = lastMap ? Math.max(coursePageBounds(resumeMap).start, Math.min(coursePageBounds(resumeMap).end, Number(last.page) || resumeMap.start)) : resumeMap.start;
+      return `<section class="course-player course-player-empty">
+        <div class="course-player-poster">
+          <div class="course-player-kicker">COURSE 2.0 · 站内课程</div>
+          <h2>${lastMap ? '接着上次的课，继续看。' : '选一章，直接在站内开始。'}</h2>
+          <p>${lastMap
+            ? `上次看到《${esc(resumeChapter?.title || '')}》P${resumePage}。站内播放器会从这个位置继续，也可以直接去 B 站。`
+            : '课程 2.0 把视频、章节地图和站内题库放在同一条路线里。选择章节后，下方会展开站内播放器。'}</p>
+          <div class="course-player-actions">
+            ${lastMap
+              ? `<button class="btn btn-primary" type="button" data-action="course-resume">${icon('play')}继续 P${resumePage}</button>`
+              : `<button class="btn btn-primary" type="button" data-action="course-play" data-id="${resumeMap.chapter}">${icon('play')}从第一章开始</button>`}
+            <a class="btn btn-soft" href="${resumeSource?.url || '#'}?p=${resumeMap.start}" target="_blank" rel="noopener noreferrer">在 B 站打开 ${icon('arrowRight')}</a>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    const source = COURSE_SOURCES[active.course];
+    const chapter = chapterById.get(active.chapter);
+    const bounds = coursePageBounds(active);
+    const page = Math.max(bounds.start, Math.min(bounds.end, Number(coursePlayer.page) || bounds.start));
+    const done = !!state.course[active.chapter];
+    return `<section class="course-player">
+      <div class="course-player-bar">
+        <div>
+          <div class="course-player-kicker">COURSE 2.0 · 站内播放 · ${esc(source?.teacher || '')}</div>
+          <h2>${esc(chapter?.title || '')} <span>P${page}</span></h2>
+          <p>${esc(active.range)} · ${esc(active.note)}</p>
+        </div>
+        <div class="course-player-bar-actions">
+          <a class="btn btn-ghost btn-sm" href="${courseVideoUrl(active.course, page)}" target="_blank" rel="noopener noreferrer">B 站打开 ${icon('arrowRight')}</a>
+          <button class="course-player-close" type="button" data-action="course-close" aria-label="关闭播放器">×</button>
+        </div>
+      </div>
+      <div class="course-player-frame">
+        <iframe src="${courseEmbedUrl(active, page)}" title="${esc(chapter?.title || '课程视频')} · P${page}" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="course-player-foot">
+        <div class="course-player-pager">
+          <button class="btn btn-ghost btn-sm" type="button" data-action="course-step" data-dir="-1" ${page <= bounds.start ? 'disabled' : ''}>${icon('arrowLeft')}上一集</button>
+          <span>P${page} / P${bounds.end}</span>
+          <button class="btn btn-ghost btn-sm" type="button" data-action="course-step" data-dir="1" ${page >= bounds.end ? 'disabled' : ''}>下一集${icon('arrowRight')}</button>
+        </div>
+        <div class="course-player-links">
+          <button class="btn ${done ? 'btn-soft' : 'btn-outline'} btn-sm" type="button" data-action="toggle-course" data-id="${active.chapter}" aria-pressed="${done}">${done ? '已看' : '标记已看'}</button>
+          <a class="btn btn-soft btn-sm" href="#/chapter/${active.chapter}">看完去刷题 ${icon('arrowRight')}</a>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function openCoursePlayer(chapterId, page) {
+    const map = COURSE_MAP.find(m => m.chapter === chapterId);
+    if (!map) return;
+    const bounds = coursePageBounds(map);
+    const safePage = Math.max(bounds.start, Math.min(bounds.end, Number(page) || bounds.start));
+    coursePlayer = { chapterId, page: safePage };
+    state.courseLast = { chapterId, page: safePage, at: Date.now() };
+    saveState();
+    renderRoute({ keepScroll: false });
+  }
+
   function chapterCourseRef(chapterId) {
     const c = chapterById.get(chapterId);
     if (!c) return null;
@@ -1610,15 +1703,15 @@
         const c = chapterById.get(m.chapter);
         if (!c) return '';
         const done = !!state.course[m.chapter];
-        return `<article class="course-row${done ? ' watched' : ''}" id="course-${c.id}" data-course-row="${c.id}">
+        return `<article class="course-row${done ? ' watched' : ''}${isCourseCurrent(c.id) ? ' playing' : ''}" id="course-${c.id}" data-course-row="${c.id}">
           <span class="course-row-no">${pad2(c.order)}</span>
           <div class="course-row-main">
             <div class="course-row-title"><h3><a href="#/chapter/${c.id}">${esc(c.title)}</a></h3><span class="chip">${chapterTotal(c.id)} 题</span></div>
             <p>${esc(m.note)}</p>
           </div>
-          <a class="course-range" href="${courseVideoUrl(m.course, m.start)}" target="_blank" rel="noopener noreferrer">
-            <b>${esc(m.range)}</b><span>去 B 站看</span>
-          </a>
+          <button class="course-range" type="button" data-action="course-play" data-id="${c.id}">
+            <b>${esc(m.range)}</b><span>${isCourseCurrent(c.id) ? '正在播放' : '站内播放'}</span>
+          </button>
           <div class="course-row-actions">
             <a class="btn btn-ghost btn-sm" href="#/chapter/${c.id}">站内复习</a>
             <button class="btn ${done ? 'btn-soft' : 'btn-outline'} btn-sm" type="button" data-action="toggle-course" data-id="${c.id}" aria-pressed="${done}">${done ? '已看' : '标记已看'}</button>
@@ -1637,9 +1730,9 @@
     return `<div class="courses-page">
       <header class="courses-hero">
         <div class="courses-hero-main">
-          <div class="hero-kicker">COURSE MAP · 课程地图</div>
+          <div class="hero-kicker">COURSE 2.0 · 课程地图 <span class="course-version">2.0</span></div>
           <h1>网课不是背景音，<br>要变成一条能走完的路线。</h1>
-          <p>已经按同济章节把宋浩老师的 B 站官方课程页码整理好：先看哪几集、什么时候暂停、看完回来做哪一章题，都在下面。机械制图部分按教材主线整理，直接配合站内知识卡与题库使用。</p>
+          <p>课程 2.0 新增站内播放和章节续看：按同济章节定位宋浩老师的 B 站官方课程，选一章直接在这里看，会记住上次看到哪一集，看完接站内知识卡和章节题。机械制图继续按教材主线整理。</p>
           <div class="course-progress-row">
             <div class="course-progress-copy"><b><span id="courseDone">${watched}</span><span> / ${COURSE_MAP.length}</span></b><small>章视频已看</small></div>
             <div class="progress"><i id="courseBar" style="width:${pct}%"></i></div>
@@ -1649,9 +1742,11 @@
         <div class="courses-hero-side">
           <div class="course-hero-stat"><b>2</b><span>门视频课程</span></div>
           <div class="course-hero-stat"><b>${CHAPTERS.length}</b><span>个章节覆盖</span></div>
-          <div class="course-hero-stat"><b>3</b><span>个学科</span></div>
+          <div class="course-hero-stat"><b>2.0</b><span>站内播放版</span></div>
         </div>
       </header>
+
+      ${renderCoursePlayer()}
 
       <div class="course-source-grid">${sources}</div>
 
@@ -1685,16 +1780,14 @@
     const pctEl = $('.course-progress-pct');
     if (pctEl) pctEl.textContent = `${pct}%`;
     const row = document.getElementById(`course-${id}`);
-    if (row) {
-      const on = !!state.course[id];
-      row.classList.toggle('watched', on);
-      const btn = $('[data-action="toggle-course"]', row);
-      if (btn) {
-        btn.textContent = on ? '已看' : '标记已看';
-        btn.setAttribute('aria-pressed', String(on));
-        btn.className = `btn ${on ? 'btn-soft' : 'btn-outline'} btn-sm`;
-      }
-    }
+    if (row) row.classList.toggle('watched', !!state.course[id]);
+    const on = !!state.course[id];
+    $$('[data-action="toggle-course"]').forEach(btn => {
+      if (btn.dataset.id !== id) return;
+      btn.textContent = on ? '已看' : '标记已看';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.className = `btn ${on ? 'btn-soft' : 'btn-outline'} btn-sm`;
+    });
   }
 
   /* ------------------------------ Formulas ------------------------------ */
@@ -2497,6 +2590,33 @@
       case 'print-formulas':
         window.print();
         break;
+      case 'course-play': {
+        const id = el.dataset.id;
+        const map = COURSE_MAP.find(m => m.chapter === id);
+        if (!map) break;
+        openCoursePlayer(id, map.start);
+        break;
+      }
+      case 'course-resume': {
+        const last = state.courseLast;
+        const map = last && COURSE_MAP.find(m => m.chapter === last.chapterId);
+        const target = map || COURSE_MAP[0];
+        if (target) openCoursePlayer(target.chapter, map ? last.page : target.start);
+        break;
+      }
+      case 'course-close': {
+        coursePlayer = null;
+        renderRoute({ keepScroll: true });
+        break;
+      }
+      case 'course-step': {
+        if (!coursePlayer) break;
+        const map = COURSE_MAP.find(m => m.chapter === coursePlayer.chapterId);
+        if (!map) break;
+        const next = coursePlayer.page + Number(el.dataset.dir || 0);
+        openCoursePlayer(map.chapter, next);
+        break;
+      }
       case 'toggle-course': {
         const id = el.dataset.id;
         if (state.course[id]) delete state.course[id];
