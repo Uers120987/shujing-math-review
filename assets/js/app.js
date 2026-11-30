@@ -1721,7 +1721,7 @@
       return `<section class="course-group">
         <div class="course-group-head">
           <h2>${subject === 'calc' ? '高等数学 · 上册' : '线性代数'}</h2>
-          <span>${subject === 'calc' ? 'P1–P76 · 7 章' : 'P14–P59 · 6 章'}</span>
+          <span>${subject === 'calc' ? 'P1–P69 · 2.0 上册' : 'P49–P94 · 同济版 + 选学'}</span>
         </div>
         <div class="course-list">${rows}</div>
       </section>`;
@@ -1740,7 +1740,7 @@
           </div>
         </div>
         <div class="courses-hero-side">
-          <div class="course-hero-stat"><b>2</b><span>门视频课程</span></div>
+          <div class="course-hero-stat"><b>2</b><span>门 2.0 视频课</span></div>
           <div class="course-hero-stat"><b>${CHAPTERS.length}</b><span>个章节覆盖</span></div>
           <div class="course-hero-stat"><b>2.0</b><span>站内播放版</span></div>
         </div>
@@ -1762,7 +1762,7 @@
 
       <div class="course-note">
         ${icon('info')}
-        <span>课程链接指向 B 站官方视频，需联网观看；站内只做章节索引与学习路线，不搬运视频。选集页码可能随 UP 主更新微调，若对不上，以选集标题中的“1.1、2.1”等章节号为准。线性代数前 13P 为 2024 精简更新，章节映射使用 P14 起的完整版。</span>
+        <span>课程使用宋浩老师 B 站官方 2.0 版：高数 P1–P69 对应上册，线代 P49–P94 对应同济版。2.0 版未单独收录线性空间，第 6 章选学继续用 2024 完整版 P58–P59 补课。视频通过 B 站官方播放器嵌入，需联网观看；播放、广告与登录由 B 站控制。选集页码可能随 UP 主更新微调，若对不上，以选集标题中的“1.1、2.1”等章节号为准。</span>
       </div>
 
       ${groups}

@@ -1163,6 +1163,7 @@ mjx-container[display="true"]::-webkit-scrollbar { width: 0; height: 0; display:
 .course-player-pager .btn:disabled { opacity: .35; cursor: not-allowed; }
 
 .course-source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.course-source-grid .course-source:nth-child(3) { grid-column: span 2; }
 .course-source {
   position: relative; overflow: hidden;
   display: flex; gap: 16px;
@@ -1718,6 +1719,7 @@ mjx-container[jax="SVG"][display="true"] { overflow-x: auto; overflow-y: hidden;
   .courses-hero { grid-template-columns: 1fr; }
   .courses-hero-side { grid-template-columns: repeat(3, 1fr); }
   .course-source-grid { grid-template-columns: 1fr; }
+  .course-source-grid .course-source:nth-child(3) { grid-column: auto; }
   .course-how-grid { grid-template-columns: 1fr; }
   .course-row { grid-template-columns: 30px minmax(0, 1fr); gap: 8px 12px; }
   .course-range { grid-column: 2; align-self: start; width: fit-content; }

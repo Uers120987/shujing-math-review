@@ -71,89 +71,103 @@ window.STUDY_TIPS = [
 ];
 
 /* 课程地图：页码来自 B 站官方课程选集（2026-11 核对）。
-   线性代数选集前 13P 为 2024 精简更新，P14 起为完整旧版；
-   下面的章节映射统一使用完整版页码 P14–P59。 */
+   高数使用 2.0 版 BV1CAxaeHEeH，上册对应 P1–P69；
+   线代使用 2.0 版 BV1h7pteyEww，同济版对应 P49–P94。
+   2.0 版未单独收录线性空间，lin-6 继续使用 2024 完整版 P58–P59 选学补课。 */
 window.COURSE_SOURCES = {
   high: {
     id: 'high',
-    title: '《高等数学》同济版',
-    edition: '2024 年更新 · 同济第七版',
+    title: '《高等数学》2.0版',
+    edition: '2026 · 2.0版 · 同济第七版',
     teacher: '宋浩老师',
-    bvid: 'BV1Eb411u7Fw',
-    episodes: 195,
-    hours: '约 101 小时',
+    bvid: 'BV1CAxaeHEeH',
+    episodes: 149,
+    hours: '约 108 小时',
     startPage: 1,
-    url: 'https://www.bilibili.com/video/BV1Eb411u7Fw/',
-    desc: '上册对应 P1–P76：函数与极限、导数与微分、中值定理、不定积分、定积分、定积分应用、微分方程。',
+    url: 'https://www.bilibili.com/video/BV1CAxaeHEeH/',
+    desc: '2.0版共 149P：P1–P69 对应上册七章，P70–P103 为下册，P104 起为黑板版。本站大一上使用上册 P1–P69。',
     mark: '∫'
   },
   linear: {
     id: 'linear',
-    title: '《线性代数》',
-    edition: '2024 年更新 · 同济第六版',
+    title: '《线性代数》2.0版',
+    edition: '2026 · 2.0版（含同济版）',
+    teacher: '宋浩老师',
+    bvid: 'BV1h7pteyEww',
+    episodes: 94,
+    hours: '约 58 小时',
+    startPage: 49,
+    url: 'https://www.bilibili.com/video/BV1h7pteyEww/',
+    desc: 'P2–P47 为 2.0 主线（向量组放在方程组之前）；P49–P94 为同济版对应视频。本站按同济版 P49–P94 映射，和教材第 1–5 章顺序一致。',
+    mark: 'A'
+  },
+  linearLegacy: {
+    id: 'linearLegacy',
+    title: '《线性代数》2024 完整版',
+    edition: '选学补课 · 线性空间',
     teacher: '宋浩老师',
     bvid: 'BV1aW411Q7x1',
     episodes: 59,
     hours: '约 41 小时',
-    startPage: 14,
+    startPage: 58,
     url: 'https://www.bilibili.com/video/BV1aW411Q7x1/',
-    desc: '完整版 P14–P59：行列式、矩阵、初等变换与方程组、向量组、特征值与二次型、线性空间。视频把向量组放在方程组之前，与教材第 3、4 章顺序略有不同。',
+    desc: '2.0版未单独收录线性空间与线性变换；第 6 章选学内容继续使用 2024 完整版 P58–P59 补课。',
     mark: 'A'
   }
 };
 
 window.COURSE_MAP = [
   {
-    chapter: 'calc-1', course: 'high', range: 'P1–P17', start: 1,
-    note: '1.1–1.10：P1 映射、P4 函数、P7 数列极限、P10 函数极限、P13 两个重要极限、P15 连续、P17 闭区间性质。'
+    chapter: 'calc-1', course: 'high', range: 'P1–P16', start: 1,
+    note: '1.1–1.10：P1 映射、P3 函数、P4 初等函数、P5 数列极限、P7 函数极限、P11 两个重要极限、P13 连续、P16 闭区间性质。'
   },
   {
-    chapter: 'calc-2', course: 'high', range: 'P18–P36', start: 18,
-    note: '2.1–2.5：P18 导数定义、P24 求导法则、P29 高阶导数、P30 隐函数、P31 参数方程、P33 微分。'
+    chapter: 'calc-2', course: 'high', range: 'P17–P28', start: 17,
+    note: '2.1–2.5：P17 导数定义、P20 求导公式、P22 复合求导、P24 高阶导数、P25 隐函数、P26 参数方程、P27 微分。'
   },
   {
-    chapter: 'calc-3', course: 'high', range: 'P37–P45', start: 37,
-    note: '3.1–3.7：P37 中值定理、P39 洛必达、P40 泰勒、P41 单调性、P43 极值、P45 曲率。'
+    chapter: 'calc-3', course: 'high', range: 'P29–P37', start: 29,
+    note: '3.1–3.7：P29 中值定理、P30 洛必达、P31 泰勒、P32 单调性、P33 凹凸性、P34 极值、P37 曲率。'
   },
   {
-    chapter: 'calc-4', course: 'high', range: 'P46–P53', start: 46,
-    note: '4.1–4.4：P46 定义、P50 第一类换元、P51 第二类换元、P52 分部积分、P53 有理函数。'
+    chapter: 'calc-4', course: 'high', range: 'P38–P44', start: 38,
+    note: '4.1–4.4：P38 定义、P40 第一类换元、P41 第二类换元、P42 分部积分、P43–44 有理函数。'
   },
   {
-    chapter: 'calc-5', course: 'high', range: 'P54–P60', start: 54,
-    note: '5.1–5.4：P54 定义与性质、P55 牛莱公式、P56 换元、P57 分部、P58–60 反常积分。'
+    chapter: 'calc-5', course: 'high', range: 'P45–P53', start: 45,
+    note: '5.1–5.4：P45 定义、P46 性质、P47 变上限、P48 牛莱公式、P49–50 换元、P51 分部、P52–53 反常积分。'
   },
   {
-    chapter: 'calc-6', course: 'high', range: 'P61–P68', start: 61,
-    note: '6.1–6.3：P61 元素法、P62–65 面积（含极坐标）、P66 旋转体、P67 弧长、P68 物理应用。'
+    chapter: 'calc-6', course: 'high', range: 'P54–P60', start: 54,
+    note: '6.1–6.3：P54 求面积、P55 微元法、P56 极坐标面积、P57–58 旋转体、P59 非旋转体、P60 弧长。'
   },
   {
-    chapter: 'calc-7', course: 'high', range: 'P69–P76', start: 69,
-    note: '7.1–7.8：P69 概念、P70 可分离、P71 齐次、P72 一阶线性、P73 可降阶、P74–76 高阶与常系数。'
+    chapter: 'calc-7', course: 'high', range: 'P61–P69', start: 61,
+    note: '7.1–7.8：P61 概念、P62 可分离、P63 齐次、P64 一阶线性、P65 伯努利、P66 可降阶、P67–68 二阶齐次、P69 非齐次。'
   },
   {
-    chapter: 'lin-1', course: 'linear', range: 'P14–P20', start: 14,
-    note: '行列式：P14–15 定义、P16 性质、P17 按行展开、P18–19 计算、P20 克拉默法则。'
+    chapter: 'lin-1', course: 'linear', range: 'P49–P55', start: 49,
+    note: '行列式（同济版）：P49 二阶、P50 三阶、P51 全排列、P52 n阶、P53–54 性质、P55 按行列展开。'
   },
   {
-    chapter: 'lin-2', course: 'linear', range: 'P21–P27', start: 21,
-    note: '矩阵：P21 概念、P22–23 运算、P24 特殊矩阵、P25–26 逆矩阵、P27 分块矩阵。'
+    chapter: 'lin-2', course: 'linear', range: 'P56–P67', start: 56,
+    note: '矩阵（同济版）：P56–57 概念、P58–60 运算、P61 转置、P62–63 行列式与伴随、P64–65 逆矩阵、P66 克拉默、P67 分块。'
   },
   {
-    chapter: 'lin-3', course: 'linear', range: 'P28–P32 / P39–P44', start: 28,
-    note: '初等变换、秩与方程组：P28–30 初等变换、P31–32 矩阵的秩；P39–44 线性方程组（从 P39 继续）。'
+    chapter: 'lin-3', course: 'linear', range: 'P68–P77', start: 68,
+    note: '初等变换与方程组（同济版）：P68–69 初等变换与等价、P70–71 行阶梯形、P72–74 初等矩阵、P75–76 秩、P77 方程组解。'
   },
   {
-    chapter: 'lin-4', course: 'linear', range: 'P33–P38', start: 33,
-    note: '向量组：P33 n 维向量、P34–36 线性关系、P37–38 向量组的秩。'
+    chapter: 'lin-4', course: 'linear', range: 'P78–P85', start: 78,
+    note: '向量组（同济版）：P78 线性组合、P79–80 相关性、P81 秩、P82–83 向量空间、P84 齐次解、P85 非齐次解。'
   },
   {
-    chapter: 'lin-5', course: 'linear', range: 'P45–P57', start: 45,
-    note: '特征值与二次型：P45–47 特征值、P49 相似、P50–52 正交对角化、P53–57 二次型与正定性。'
+    chapter: 'lin-5', course: 'linear', range: 'P86–P94', start: 86,
+    note: '特征值与二次型（同济版）：P86–87 内积、P88 特征值、P89 相似、P90 对称对角化、P91–94 二次型与正定。'
   },
   {
-    chapter: 'lin-6', course: 'linear', range: 'P58–P59', start: 58,
-    note: '线性空间：P58 定义与性质、P59 维数、基与坐标；部分学校不考，可按需选看。'
+    chapter: 'lin-6', course: 'linearLegacy', range: 'P58–P59', start: 58,
+    note: '线性空间（2.0 未收录，选学补课）：P58 定义与性质、P59 维数、基与坐标；部分学校不考，可按需选看。'
   }
 ];
 
@@ -167,8 +181,8 @@ window.COURSE_STEPS = [
     text: '例题暂停后先自己写，再继续播放对照。看懂了不等于会写，手必须动一次。'
   },
   {
-    title: '回到站内，用 12 道题收口',
-    text: '看完视频当天做本章测试；错题进错题本，第二天重做并讲清“为什么错”。'
+    title: '回到站内，用章节题收口',
+    text: '看完视频当天做本章测试；有余力再刷课后易错题。错题进错题本，第二天重做并讲清“为什么错”。'
   }
 ];
 
