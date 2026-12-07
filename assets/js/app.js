@@ -151,7 +151,10 @@
   const clampNum = (n, min, max) => Math.max(min, Math.min(max, n));
   const formatTime = sec => {
     const s = Math.max(0, Math.floor(sec));
-    return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const ss = s % 60;
+    return h > 0 ? `${h}:${pad2(m)}:${pad2(ss)}` : `${pad2(m)}:${pad2(ss)}`;
   };
   const formatDate = ts => new Date(ts).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
 
@@ -217,6 +220,7 @@
   let examSession = null;
   let examTimer = null;
   let coursePlayer = null;
+  let quizHiddenAt = null;
   let formulaQuery = '';
   let formulaSubject = 'all';
   let formulaMasked = false;
@@ -2773,6 +2777,15 @@
       }
     });
     document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', () => {
+      if (!quizSession || quizSession.finished) { quizHiddenAt = null; return; }
+      if (document.hidden) {
+        quizHiddenAt = Date.now();
+      } else if (quizHiddenAt) {
+        quizSession.startedAt += Date.now() - quizHiddenAt;
+        quizHiddenAt = null;
+      }
+    });
     $('#searchResults')?.addEventListener('click', e => {
       if (e.target.closest('.sr-item')) closeSearch();
     });
