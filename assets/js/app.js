@@ -991,7 +991,7 @@
       <div class="feedback-head">${icon(response.correct ? 'check' : 'alert')}${response.correct ? '回答正确' : '再看一眼'}</div>
       <div class="feedback-answer">正确答案：${answerHTML(q)}${q.type !== 'fill' ? '' : `　你的答案：${esc(response.value)}`}</div>
       <div class="feedback-explain">${raw(q.explain)}</div>
-      ${!response.correct ? renderCourseHint(q.chapter) : ''}
+      ${!response.correct ? renderCourseHint(q) : ''}
     </div>` : '';
 
     const actions = answered
@@ -1168,7 +1168,7 @@
           <div><b>你的答案：</b>${userAnswerHTML(q, response?.value)}</div>
           <div style="margin-top:4px"><b>正确答案：</b>${answerHTML(q)}</div>
           <div style="margin-top:4px">${raw(q.explain)}</div>
-          ${!ok ? renderCourseHint(q.chapter) : ''}
+          ${!ok ? renderCourseHint(q) : ''}
         </div>
       </div>
       <button class="ri-toggle" type="button" data-action="toggle-review">解析</button>
@@ -1502,7 +1502,7 @@
         </div>
         <div class="mistake-stem">${raw(q.stem)}</div>
         <div class="mistake-answer"><b>正确答案：</b>${answerHTML(q)}<br>${raw(q.explain)}</div>
-        ${renderCourseHint(q.chapter)}
+        ${renderCourseHint(q)}
         <div class="mistake-foot">
           <span class="when">来自 ${esc(c ? c.title : '')} · ${meta.manual ? '手动加入，需手动移出' : '做对后自动移出'}</span>
           <div class="acts">
@@ -1624,6 +1624,75 @@
     renderRoute({ keepScroll: false });
   }
 
+  /* 知识点 → 2.0 课程具体分集。页码来自 B 站 2.0 版选集标题。 */
+  const COURSE_PAGE_BY_KP = {
+    'calc-1-1': [3, '函数'], 'calc-1-2': [7, '函数极限'], 'calc-1-3': [12, '无穷小比较'], 'calc-1-4': [11, '两个重要极限'], 'calc-1-5': [13, '连续与间断'],
+    'calc-2-1': [17, '导数定义'], 'calc-2-2': [22, '复合函数求导'], 'calc-2-3': [24, '高阶导数'], 'calc-2-4': [25, '隐函数求导'], 'calc-2-5': [27, '微分'],
+    'calc-3-1': [29, '中值定理'], 'calc-3-2': [30, '洛必达法则'], 'calc-3-3': [31, '泰勒公式'], 'calc-3-4': [32, '单调性与极值'], 'calc-3-5': [34, '最值'],
+    'calc-4-1': [38, '不定积分定义'], 'calc-4-2': [40, '第一类换元'], 'calc-4-3': [41, '第二类换元'], 'calc-4-4': [42, '分部积分'], 'calc-4-5': [43, '有理函数积分'],
+    'calc-5-1': [45, '定积分定义'], 'calc-5-2': [48, '牛莱公式'], 'calc-5-3': [49, '定积分换元'], 'calc-5-4': [52, '反常积分'],
+    'calc-6-1': [55, '微元法'], 'calc-6-2': [54, '平面图形面积'], 'calc-6-3': [57, '旋转体体积'], 'calc-6-4': [60, '弧长与应用'],
+    'calc-7-1': [62, '可分离变量'], 'calc-7-2': [64, '一阶线性方程'], 'calc-7-3': [66, '可降阶方程'], 'calc-7-4': [67, '二阶常系数齐次'], 'calc-7-5': [69, '二阶非齐次'],
+    'lin-1-1': [49, '二阶三阶行列式'], 'lin-1-2': [55, '按行列展开'], 'lin-1-3': [66, '克拉默法则'], 'lin-1-4': [55, '行列式计算'],
+    'lin-2-1': [56, '矩阵概念与运算'], 'lin-2-2': [64, '逆矩阵'], 'lin-2-3': [67, '分块矩阵'],
+    'lin-3-1': [68, '初等变换'], 'lin-3-2': [75, '矩阵的秩'], 'lin-3-3': [77, '线性方程组解'], 'lin-3-4': [84, '基础解系'],
+    'lin-4-1': [78, '线性组合'], 'lin-4-2': [79, '线性相关性'], 'lin-4-3': [81, '向量组的秩'], 'lin-4-4': [84, '解的结构'],
+    'lin-5-1': [88, '特征值'], 'lin-5-2': [89, '相似矩阵'], 'lin-5-3': [91, '二次型'], 'lin-5-4': [94, '正定二次型'],
+    'lin-6-1': [58, '线性空间'], 'lin-6-2': [59, '维数与基'], 'lin-6-3': [58, '线性变换']
+  };
+
+  const COURSE_TOPIC_RULES = {
+    'calc-1': [[/等价|无穷小/, 12, '无穷小比较'], [/重要极限|1\^|∞/, 11, '两个重要极限'], [/连续|间断/, 13, '连续与间断'], [/左右极限|极限/, 7, '函数极限'], [/定义域|函数/, 3, '函数']],
+    'calc-2': [[/高阶|莱布尼茨/, 24, '高阶导数'], [/隐函数|参数方程|对数求导/, 25, '隐函数与参数方程'], [/微分|近似/, 27, '微分'], [/复合|链式|求导法则/, 22, '复合函数求导'], [/导数|可导|切线/, 17, '导数定义']],
+    'calc-3': [[/洛必达/, 30, '洛必达法则'], [/泰勒/, 31, '泰勒公式'], [/中值|罗尔|拉格朗日|柯西/, 29, '中值定理'], [/曲率|渐近线/, 37, '曲率与渐近线'], [/单调|极值|凹凸/, 32, '单调性与极值']],
+    'calc-4': [[/分部/, 42, '分部积分'], [/三角|第二类换元|根式/, 41, '第二类换元'], [/凑微分|第一类换元/, 40, '第一类换元'], [/有理/, 43, '有理函数积分'], [/积分表|原函数|不定积分/, 38, '不定积分定义']],
+    'calc-5': [[/反常|敛散/, 52, '反常积分'], [/变限|上限/, 47, '变上限积分'], [/牛莱|牛顿/, 48, '牛莱公式'], [/换元|分部/, 49, '定积分换元'], [/定积分|性质/, 45, '定积分定义']],
+    'calc-6': [[/旋转体|体积/, 57, '旋转体体积'], [/弧长/, 60, '弧长'], [/极坐标/, 56, '极坐标面积'], [/面积/, 54, '平面图形面积'], [/微元/, 55, '微元法']],
+    'calc-7': [[/非齐次|特解/, 69, '二阶非齐次'], [/齐次|特征根/, 67, '二阶齐次'], [/可降阶/, 66, '可降阶方程'], [/一阶线性|齐次方程|伯努利/, 64, '一阶线性方程'], [/可分离|通解|微分方程/, 62, '可分离变量']],
+    'lin-1': [[/克拉默|Cramer/i, 66, '克拉默法则'], [/展开|余子式|代数余子式/, 55, '按行列展开'], [/范德蒙|计算/, 55, '行列式计算'], [/行列式|性质/, 49, '行列式定义']],
+    'lin-2': [[/逆矩阵|伴随/, 64, '逆矩阵'], [/分块|矩阵方程/, 67, '分块矩阵'], [/转置|乘法|矩阵/, 56, '矩阵运算']],
+    'lin-3': [[/基础解系|通解/, 84, '基础解系'], [/秩/, 75, '矩阵的秩'], [/初等|阶梯|等价/, 68, '初等变换'], [/方程组|解/, 77, '方程组解']],
+    'lin-4': [[/极大无关|秩/, 81, '向量组的秩'], [/相关|无关/, 79, '线性相关性'], [/线性组合|表示|等价/, 78, '线性组合'], [/解的结构/, 84, '解的结构']],
+    'lin-5': [[/正定/, 94, '正定二次型'], [/二次型|标准形/, 91, '二次型'], [/相似|对角化/, 89, '相似矩阵'], [/特征值|特征向量/, 88, '特征值']],
+    'lin-6': [[/变换|矩阵/, 58, '线性变换'], [/维数|基|坐标/, 59, '维数与基'], [/线性空间|子空间/, 58, '线性空间']]
+  };
+
+  function questionCourseTopic(q) {
+    if (q?.kp && COURSE_PAGE_BY_KP[q.kp]) {
+      const [page, label] = COURSE_PAGE_BY_KP[q.kp];
+      return { page, label };
+    }
+    const rules = COURSE_TOPIC_RULES[q?.chapter] || [];
+    const text = `${q?.stem || ''} ${q?.explain || ''}`;
+    for (const [re, page, label] of rules) {
+      if (re.test(text)) return { page, label };
+    }
+    const map = COURSE_MAP.find(m => m.chapter === q?.chapter);
+    return { page: map?.start || 1, label: chapterById.get(q?.chapter)?.title || '本章' };
+  }
+
+  function questionCourseRef(q) {
+    const c = chapterById.get(q?.chapter);
+    if (!c) return null;
+    if (c.subject === 'drawing') {
+      return { kind: 'chapter', href: `#/chapter/${c.id}`, title: '机械制图 · 本章知识卡', meta: `机械制图 · 第 ${c.order} 章知识卡`, action: '回看知识卡' };
+    }
+    const map = COURSE_MAP.find(m => m.chapter === q.chapter);
+    const source = map && COURSE_SOURCES[map.course];
+    if (!map || !source) return null;
+    const topic = questionCourseTopic(q);
+    const bounds = coursePageBounds(map);
+    const inRange = topic.page >= bounds.start && topic.page <= bounds.end;
+    return {
+      kind: 'video',
+      external: !inRange,
+      href: inRange ? `#/courses?play=${map.chapter}&page=${topic.page}` : courseVideoUrl(map.course, topic.page),
+      title: `${source.title} · P${topic.page}`,
+      meta: `${source.teacher} · ${topic.label}`,
+      action: inRange ? '站内看这一节' : '去 B 站看这一节'
+    };
+  }
+
   function chapterCourseRef(chapterId) {
     const c = chapterById.get(chapterId);
     if (!c) return null;
@@ -1649,17 +1718,25 @@
     };
   }
 
-  function renderCourseHint(chapterId) {
-    const ref = chapterCourseRef(chapterId);
+  function renderCourseHint(q) {
+    const ref = typeof q === 'string' ? chapterCourseRef(q) : questionCourseRef(q);
     if (!ref) return '';
-    return `<a class="course-hint" href="${ref.href}"${ref.kind === 'video' ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+    return `<a class="course-hint" href="${ref.href}"${ref.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
       <span class="course-hint-icon">${icon(ref.kind === 'video' ? 'play' : 'book')}</span>
-      <span class="course-hint-main"><small>${ref.kind === 'video' ? '卡住了？回到这一节' : '卡住了？回看知识卡'}</small><b>${esc(ref.title)}</b><span>${esc(ref.meta)}</span></span>
+      <span class="course-hint-main"><small>${ref.kind === 'video' ? '卡住了？回到这个知识点' : '卡住了？回看知识卡'}</small><b>${esc(ref.title)}</b><span>${esc(ref.meta)}</span></span>
       <span class="course-hint-go">${ref.action} ${icon('arrowRight')}</span>
     </a>`;
   }
 
   function renderCourses() {
+    const playId = currentRoute.query.get('play');
+    if (playId) {
+      const map = COURSE_MAP.find(m => m.chapter === playId);
+      if (map) {
+        const page = Number(currentRoute.query.get('page')) || map.start;
+        coursePlayer = { chapterId: playId, page };
+      }
+    }
     const watched = COURSE_MAP.filter(m => state.course[m.chapter]).length;
     const pct = Math.round(watched / COURSE_MAP.length * 100);
 
@@ -2610,6 +2687,10 @@
       }
       case 'course-close': {
         coursePlayer = null;
+        if (currentRoute.query.has('play')) {
+          history.replaceState(null, '', '#/courses');
+          currentRoute.query = new URLSearchParams();
+        }
         renderRoute({ keepScroll: true });
         break;
       }
