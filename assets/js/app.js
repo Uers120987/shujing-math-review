@@ -221,6 +221,7 @@
   let examTimer = null;
   let coursePlayer = null;
   let quizHiddenAt = null;
+  let quizSwapping = false;
   let formulaQuery = '';
   let formulaSubject = 'all';
   let formulaMasked = false;
@@ -1067,13 +1068,41 @@
     renderRoute({ keepScroll: true });
   }
 
+  function swapQuizPage(scrollToQuestion = true) {
+    const old = $('.quiz-page');
+    if (!old || !quizSession || quizSwapping) return false;
+    quizSwapping = true;
+    const oldTop = old.getBoundingClientRect().top + window.scrollY;
+    const shouldScroll = scrollToQuestion && window.scrollY > oldTop + 4;
+    const width = Math.max(320, Math.round(old.getBoundingClientRect().width));
+    const stage = document.createElement('div');
+    stage.setAttribute('aria-hidden', 'true');
+    stage.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;visibility:hidden;pointer-events:none;`;
+    stage.innerHTML = renderQuizQuestion(quizSession);
+    document.body.appendChild(stage);
+    typeset(stage).then(() => {
+      const fresh = stage.firstElementChild;
+      if (fresh && old.isConnected) {
+        old.replaceWith(fresh);
+        if (shouldScroll) window.scrollTo(0, Math.max(0, oldTop - 8));
+      }
+      stage.remove();
+      quizSwapping = false;
+    }).catch(() => {
+      stage.remove();
+      quizSwapping = false;
+      renderRoute({ keepScroll: true });
+    });
+    return true;
+  }
+
   function nextQuizQuestion() {
     const s = quizSession;
-    if (!s) return;
+    if (!s || quizSwapping) return;
     if (s.index < s.qs.length - 1) {
       s.index += 1;
       s.selected = null;
-      renderRoute({ keepScroll: true });
+      if (!swapQuizPage(true)) renderRoute({ keepScroll: true });
     } else {
       finishQuiz();
     }

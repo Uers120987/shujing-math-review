@@ -821,7 +821,7 @@ img, svg { display: block; }
 .chapter-nav b { font-weight: 600; }
 
 /* ---------- Quiz ---------- */
-.quiz-page { max-width: 1120px; margin: 0 auto; }
+.quiz-page { max-width: 1120px; margin: 0 auto; overflow-anchor: none; }
 .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
 .quiz-layout > .q-card { min-width: 0; }
 .quiz-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 10px; }
