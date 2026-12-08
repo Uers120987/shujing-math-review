@@ -16,12 +16,24 @@
     'q-l1-7', 'q-l2-7', 'q-l5-1',
     'q-d3-2', 'q-d8-2'
   ]);
+  const stemKey = s => String(s ?? '')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/\s+/g, '')
+    .replace(/[，。；：、,.!?？（）()\[\]【】=+\-*/^_|]/g, '')
+    .toLowerCase();
+  const seenTestStems = new Set();
   const QUESTIONS = [
     ...window.QUESTION_BANK,
     ...(window.QUESTION_BANK_EXTRA || []),
     ...(window.QUESTION_BANK_EXPAND || []),
     ...(window.QUESTION_BANK_DRAWING || [])
-  ].filter(q => !EXAMPLE_DUPLICATE_IDS.has(q.id));
+  ].filter(q => {
+    if (EXAMPLE_DUPLICATE_IDS.has(q.id)) return false;
+    const key = stemKey(q.stem);
+    if (seenTestStems.has(key)) return false;
+    seenTestStems.add(key);
+    return true;
+  });
   const PRACTICE_QUESTIONS = window.PRACTICE_QUESTIONS || [];
   const PLAN = window.STUDY_PLAN;
   const TIPS = window.STUDY_TIPS;
