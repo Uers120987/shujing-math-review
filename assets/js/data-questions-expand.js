@@ -137,7 +137,7 @@ window.QUESTION_BANK_EXPAND = [
     stem: QX`设 $A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$，则 $A^{-1}=$（ ）。`,
     options: [QX`$\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$`, QX`$\begin{pmatrix}1&1\\1&2\end{pmatrix}$`, QX`$\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$`, QX`$\begin{pmatrix}-1&1\\1&-2\end{pmatrix}$`],
     answer: 0,
-    explain: QX`$|A|=1$，伴随矩阵为 $\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$，所以 $A^{-1}$ 就是它。` },
+    explain: QX`$|A|=2\cdot1-1\cdot1=1$，伴随矩阵 $A^*=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$。由 $A^{-1}=\dfrac1{|A|}A^*$，得 $A^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$。选项里这个是逆矩阵；因为 $|A|=1$，它数值上恰好和伴随矩阵相同。` },
   { id: 'q3-l2-2', chapter: 'lin-2', type: 'single', level: '基础',
     stem: QX`若 $A,B$ 为同阶方阵，则 $(AB)^T=$（ ）。`,
     options: [QX`$B^TA^T$`, QX`$A^TB^T$`, QX`$AB$`, QX`$A^T+B^T$`],
